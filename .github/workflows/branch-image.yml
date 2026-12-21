@@ -1,0 +1,53 @@
+name: Branch Image
+on:
+  push:
+    branches: ["codex/map-course-1221"]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: 校验原入口和新增课程
+        run: |
+          test -s index.html
+          if [ -d public ]; then
+            test -s public/lesson.html
+            test -s tests/lesson.test.js
+            test -z "$(find public -type l -print -quit)"
+            while IFS= read -r -d '' script; do node --check "$script"; done < <(find public -name '*.js' -print0)
+            node --test tests/*.test.js
+          fi
+  image:
+    needs: verify
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: 只打包原学习页、公开目录及版本
+        run: |
+          mkdir -p "$RUNNER_TEMP/site"
+          if [ -d public ]; then cp -R public/. "$RUNNER_TEMP/site/"; fi
+          cp index.html "$RUNNER_TEMP/site/index.html"
+          printf '{"commit":"%s"}\n' "$GITHUB_SHA" > "$RUNNER_TEMP/site/version.json"
+          image="ghcr.io/inernoro/web_test:sha-$GITHUB_SHA"
+          docker build -f - --label "org.opencontainers.image.revision=$GITHUB_SHA" -t "$image" "$RUNNER_TEMP/site" <<'EOF'
+          FROM nginx:1.27-alpine
+          COPY . /usr/share/nginx/html/
+          EOF
+          docker push "$image"

@@ -1,0 +1,24 @@
+x-cds-project:
+  name: MAP 部署判断课
+  description: 独立的课程分支，保留原学习页
+services:
+  course:
+    image: "ghcr.io/inernoro/web_test:sha-${CDS_COMMIT_SHA}"
+    ports:
+      - "80:80"
+    labels:
+      cds.prebuilt-image: "true"
+      cds.path-prefix: /
+      cds.role: web
+      cds.web-entry-name: 部署判断课
+      cds.web-entry-path: /
+      cds.readiness-path: /version.json
+      cds.readiness-timeout: "90"
+
+x-cds-deploy-modes:
+  course:
+    express:
+      label: 极速版（仅使用通过测试的提交镜像）
+      prebuilt: true
+      image: ghcr.io/inernoro/web_test:sha-${CDS_COMMIT_SHA}
+      containerPort: 80
