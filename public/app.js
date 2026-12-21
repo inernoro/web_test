@@ -1,5 +1,13 @@
-import {cases, archiveKey} from './cases.js';
-import {start, restore, score, step, firstMistakes} from './logic.js';
+import {validate} from './start-v1.js';
+
+export function dependencies(load = url => import(url)) {
+  const v = validate(new URL(import.meta.url).searchParams.get('v'));
+  return Promise.all([load(`./cases.js?v=${v}`), load(`./logic.js?v=${v}`)]);
+}
+
+if (typeof document !== 'undefined') mount(...await dependencies());
+
+function mount({cases, archiveKey}, {start, restore, score, step, firstMistakes}) {
 
 const letter = i => String.fromCharCode(65 + i);
 function textNode(tag, text) {
@@ -112,3 +120,4 @@ el('reset').onclick = () => {
   if (confirm('清除本课所有作答记录，从第一个项目重新开始？')) update('reset');
 };
 render();
+}

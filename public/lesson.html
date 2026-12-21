@@ -18,10 +18,7 @@ h3,footer{border-top:1px solid #bcc6ca;padding-top:12px;margin:16px 0 8px}
 #answers ol{padding-left:28px;list-style:upper-alpha}li{padding:8px;border-bottom:1px solid #ccd0cd}
 @media(max-width:720px){main{display:block}aside{border:0;border-top:1px solid;padding:18px 0 0;margin-top:26px}header,.meter{font-size:13px}}
 </style>
-<link rel="stylesheet" href="./lesson.css">
-<link rel="modulepreload" href="./logic.js">
-<link rel="modulepreload" href="./cases.js">
-<script type="module" src="./app.js"></script></head>
+</head>
 <body>
 <header><b>MAP　/　CDS 实训手册</b><button id="reset" hidden>重置课程</button></header>
 <h1>上线前的最后一关<span>。</span></h1>
@@ -49,5 +46,7 @@ h3,footer{border-top:1px solid #bcc6ca;padding-top:12px;margin:16px 0 8px}
 <h3>值班速查</h3>
 <p>第 9 章　单站可用可视化托管；稳定的 cds-compose.yml 可直接导入；批量自动化可用 Agent 项目级一次授权。</p>
 <p>第 5 章　Push 不是上线。预构建还要订阅 Workflow run、授予 Actions 读取权限，等同一提交的 workflow_run.completed 成功后才能拉取镜像。</p>
-<p>第 14 章　检查构建流程、目标与实际 SHA，在预览里走业务并核对依赖。恢复旧版后也要核版、实测。</p></aside></main>
-<footer>MAP 知识库　/　《CDS 权威教程》　·　模拟项目练习</footer></body></html>
+<p>第 14 章　检查构建流程、目标与实际 SHA，在预览里走业务并核对依赖。恢复旧版后也要核版、实测。纸飞机工坊交接：不等 AI，写明失败阶段、问题归属和原因，附日志入口，按建议顺序排查，修正端口后回预览复核。</p></aside></main>
+<footer>MAP 知识库　/　《CDS 权威教程》　·　模拟项目练习</footer>
+<script type="module" src="./start-v1.js" onerror="document.getElementById('warning').textContent='当前仅可阅读，请刷新重试。'"></script>
+</body></html>
