@@ -4,11 +4,12 @@ import {cases} from '../public/cases.js';
 import {start, score, step, restore, firstMistakes} from '../public/logic.js';
 
 const play = (...actions) => actions.reduce((s, a) => step(cases, s, a), start(cases));
-const first = [0, 2, 0, 1, 1, 0].flatMap(i => [i, 'next']);
+const round = choices => cases.flatMap((item, id) => [choices[id] ?? item.correct, 'next']);
+const first = round({0: 0, 3: 1});
 
 test('按项目评分，未答不算错，不能重复计分', () => {
   assert.deepEqual(score(cases, play(1)), {right: 1, wrong: []});
-  assert.deepEqual(score(cases, play(...first)), {right: 4, wrong: [0, 3]});
+  assert.deepEqual(score(cases, play(...first)), {right: cases.length - 2, wrong: [0, 3]});
   assert.throws(() => play(1, 1));
 });
 
@@ -55,6 +56,19 @@ test('首轮全对无错题可回看，也不能复练', () => {
   assert.deepEqual(score(cases, done), {right: cases.length, wrong: []});
   assert.deepEqual(firstMistakes(cases, done), []);
   assert.throws(() => step(cases, done, 'retry'), /无法复练/);
+});
+
+test('纸飞机工坊单独复练通过后，刷新仍能回看首轮误选', () => {
+  const id = cases.findIndex(item => item.title === '纸飞机工坊 · 部署失败怎么交接');
+  assert.equal(id, 6);
+  const actions = round({[id]: 2});
+  assert.deepEqual(score(cases, play(...actions)), {right: cases.length - 1, wrong: [id]});
+  const done = play(...actions, 'retry', 1, 'next');
+  assert.deepEqual(done.order, [id]);
+  assert.deepEqual(score(cases, done), {right: 1, wrong: []});
+  const resumed = restore(cases, JSON.stringify(done.history));
+  assert.deepEqual(resumed, done);
+  assert.deepEqual(firstMistakes(cases, resumed), [{id, chosen: 2, correct: 1}]);
 });
 
 test('两题新题库按实际长度评分、复练并回看原题号', () => {
