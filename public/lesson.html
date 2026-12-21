@@ -20,9 +20,20 @@ h3,footer{border-top:1px solid #bcc6ca;padding-top:12px;margin:16px 0 8px}
 </style>
 </head>
 <body>
+<dialog id="decision" aria-labelledby="decisionTitle" aria-describedby="decisionInfo">
+  <h2 id="decisionTitle"></h2>
+  <p id="decisionInfo"></p>
+  <div><button type="button" id="dismiss" autofocus>取消</button>
+  <button type="button" id="approve"></button></div>
+</dialog>
 <header><b>MAP　/　CDS 实训手册</b><button id="reset" hidden>重置课程</button></header>
 <h1>上线前的最后一关<span>。</span></h1>
 <p>从接入仓库到恢复验收，逐项判断：下一步该做什么，哪些证据才能证明上线成功？</p>
+<div id="resume" hidden>
+<span id="syncStatus" role="status"></span>
+<a id="account" href="https://map-draft-worker-codex-prd-agent.miduo.org/learn/course" target="_blank" rel="noopener noreferrer">用 MAP 账号续学</a>
+<button id="refresh" hidden>刷新进度</button><button id="transfer" hidden>导入本机进度</button>
+</div>
 <div class="meter" id="meter" hidden><label for="bar" id="count"></label><progress id="bar" value="0"></progress></div>
 <main><section>
 <b id="tag">第 9 章 · 接入方式</b>
